@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BILAX DEVELOPER WEB</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(135deg, #000000, #0f2027, #2c5364);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background: rgba(0,0,0,0.8);
+  padding: 25px;
+  border-radius: 15px;
+  width: 320px;
+  box-shadow: 0 0 25px cyan;
+}
+
+h2 {
+  text-align: center;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: cyan;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00ffffaa;
+}
+
+.log {
+  margin-top: 15px;
+  max-height: 100px;
+  overflow-y: auto;
+  font-size: 12px;
+  background: #111;
+  padding: 10px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>BILAX DEV 🌐</h2>
+
+  <input type="text" id="user" placeholder="Username">
+  <input type="password" id="pass" placeholder="Password">
+
+  <button onclick="login()">LOGIN</button>
+
+  <p id="status"></p>
+
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+// akun default
+if (!localStorage.getItem("akun")) {
+  localStorage.setItem("akun", JSON.stringify([{user:"bilax", pass:"1234"}]));
+}
+
+function getAkun() {
+  return JSON.parse(localStorage.getItem("akun"));
+}
+
+function login() {
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
+
+  let akun = getAkun();
+  let cocok = akun.find(a => a.user === user && a.pass === pass);
+
+  if (cocok) {
+    document.getElementById("status").innerHTML = "✅ Login Berhasil!";
+    kirimNotif(user);
+    simpanLog(user);
+    tampilLog();
+  } else {
+    document.getElementById("status").innerHTML = "❌ Login Gagal!";
+  }
+}
+
+function kirimNotif(user) {
+  if (Notification.permission === "granted") {
+    new Notification("BILAX WEB", {
+      body: user + " berhasil login 🚀"
+    });
+  } else {
+    Notification.requestPermission().then(p => {
+      if (p === "granted") {
+        new Notification("BILAX WEB", {
+          body: user + " berhasil login 🚀"
+        });
+      }
+    });
+  }
+}
+
+function simpanLog(user) {
+  let logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  let waktu = new Date().toLocaleString();
+  logs.push(user + " login pada " + waktu);
+  localStorage.setItem("logs", JSON.stringify(logs));
+}
+
+function tampilLog() {
+  let logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  document.getElementById("log").innerHTML = logs.join("<br>");
+}
+
+tampilLog();
+</script>
+
+</body>
+</html>
